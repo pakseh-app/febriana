@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
 import ProductCard from '../components/ProductCard'
 import { SocialCards, WhatsAppButton } from '../components/SocialIcons'
+import heroImg from '../assets/hero.jpg'
 
 const FEATURES = [
   { title: 'Nyaman Dipakai', desc: 'Bahan dipilih, adem dan tidak gerah untuk sehari-hari.' },
@@ -21,23 +22,28 @@ export default function Home() {
   })()
   return (
     <div className="space-y-12">
-      {/* Hero */}
+      {/* Hero — teks di kiri, foto di kanan (di HP foto turun ke bawah teks) */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-beige via-cream to-sand p-8 md:p-12">
         <div className="absolute -top-10 -right-10 h-48 w-48 rounded-full bg-gold/20" aria-hidden="true" />
         <div className="absolute -bottom-16 -left-8 h-48 w-48 rounded-full bg-white/50" aria-hidden="true" />
-        <div className="relative">
-          {settings?.banner_url && <img src={settings.banner_url} alt="Banner" className="w-full h-48 md:h-64 object-cover rounded-2xl mb-8 shadow-sm" />}
-          <span className="inline-block bg-ink text-white text-xs font-semibold tracking-widest uppercase rounded-full px-4 py-1.5">Koleksi Baru • Harga Bersahabat</span>
-          <h1 className="font-display text-4xl md:text-6xl font-bold leading-tight mt-4">{settings?.store_name || 'FEBRIANA'}</h1>
-          <p className="mt-3 text-gray-600 max-w-xl text-base md:text-lg">{settings?.tagline || 'Pakaian pilihan untuk hari-harimu — nyaman, elegan, dan terjangkau.'}</p>
-          <div className="flex flex-wrap gap-3 mt-7">
-            <Link to="/katalog" className="btn-primary inline-block">Belanja Sekarang</Link>
-            <Link to="/katalog" className="btn-outline inline-block bg-white/70">Lihat Katalog</Link>
+        <div className="relative grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <span className="inline-block bg-ink text-white text-xs font-semibold tracking-widest uppercase rounded-full px-4 py-1.5">Koleksi Baru • Harga Bersahabat</span>
+            <h1 className="font-display text-4xl md:text-5xl font-bold leading-tight mt-4">{settings?.tagline || 'Elegansi yang Timeless, untuk Setiap Hari Anda'}</h1>
+            <p className="mt-3 text-gray-600 max-w-xl text-base md:text-lg">Koleksi pakaian wanita premium — elegan, nyaman, dan timeless.</p>
+            <div className="flex flex-wrap gap-3 mt-7">
+              <Link to="/katalog" className="btn-primary inline-block">Belanja Sekarang</Link>
+              <Link to="/katalog" className="btn-outline inline-block bg-white/70">Lihat Katalog</Link>
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 mt-6 text-sm text-gray-500">
+              <span>✓ Gratis tanya-tanya dulu</span>
+              <span>✓ Stok asli, update terus</span>
+              <span>✓ Pesan langsung via WhatsApp</span>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 mt-6 text-sm text-gray-500">
-            <span>✓ Gratis tanya-tanya dulu</span>
-            <span>✓ Stok asli, update terus</span>
-            <span>✓ Pesan langsung via WhatsApp</span>
+          <div>
+            {/* Foto hero bawaan; kalau admin mengunggah banner di Pengaturan Toko, banner itu yang dipakai */}
+            <img src={settings?.banner_url || heroImg} alt="Koleksi FEBRIANA" className="w-full h-72 md:h-[420px] object-cover rounded-2xl shadow-sm" />
           </div>
         </div>
       </section>
