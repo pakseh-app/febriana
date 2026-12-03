@@ -16,6 +16,8 @@ set order_code = 'FEB-' || to_char(created_at, 'YYYYMMDD') || '-' || upper(subst
 where order_code is null;
 
 -- Lacak pesanan sekarang bisa pakai nomor WhatsApp ATAU kode pesanan.
+-- DROP dulu supaya tidak kena ERROR 42P13 kalau fungsi lama masih ada.
+drop function if exists public.lacak_pesanan(text);
 create or replace function public.lacak_pesanan(p_wa text)
 returns table (
   id uuid,

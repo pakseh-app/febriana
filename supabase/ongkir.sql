@@ -11,6 +11,8 @@ alter table public.orders
   add column if not exists courier text;
 
 -- Lacak pesanan sekarang juga mengembalikan ongkir, penanggung, dan kurir.
+-- DROP dulu supaya tidak kena ERROR 42P13 kalau fungsi lama masih ada.
+drop function if exists public.lacak_pesanan(text);
 create or replace function public.lacak_pesanan(p_wa text)
 returns table (
   id uuid,

@@ -2,8 +2,7 @@
 -- Isi file ini = payment-and-resi.sql + order-code-and-label.sql + ongkir.sql
 -- + sender-address.sql + size-prices.sql, sudah diurutkan dengan benar.
 -- File-file aslinya tetap ada (tidak dihapus) — file ini hanya supaya
--- cukup jalankan satu kali. (sold-counts.sql tidak ikut: fungsinya sudah
--- live sejak 2026-11-23, terverifikasi.)
+-- cukup jalankan satu kali. Aman dijalankan ulang (idempotent).
 
 -- Metode pembayaran + nomor resi. Jalankan SEKALI di Supabase > SQL Editor > Run.
 -- 1) Tabel payment_methods: bank (BRI/BNI/Mandiri/dll), QRIS, e-wallet, COD.
@@ -56,6 +55,10 @@ alter table public.orders
 
 -- Lacak pesanan berdasarkan nomor WhatsApp pembeli. Hanya mengembalikan
 -- pesanan dengan nomor itu, dan hanya kolom yang aman ditampilkan.
+-- DROP dulu: kalau fungsi ini sudah ada dari versi sebelumnya dengan
+-- kolom yang lebih sedikit, CREATE OR REPLACE akan ditolak Postgres
+-- (ERROR 42P13) karena tipe kembalian tidak boleh berubah.
+drop function if exists public.lacak_pesanan(text);
 create or replace function public.lacak_pesanan(p_wa text)
 returns table (
   id uuid,
@@ -97,6 +100,8 @@ set order_code = 'FEB-' || to_char(created_at, 'YYYYMMDD') || '-' || upper(subst
 where order_code is null;
 
 -- Lacak pesanan sekarang bisa pakai nomor WhatsApp ATAU kode pesanan.
+-- DROP dulu supaya tidak kena ERROR 42P13 kalau fungsi lama masih ada.
+drop function if exists public.lacak_pesanan(text);
 create or replace function public.lacak_pesanan(p_wa text)
 returns table (
   id uuid,
@@ -135,6 +140,8 @@ alter table public.orders
   add column if not exists courier text;
 
 -- Lacak pesanan sekarang juga mengembalikan ongkir, penanggung, dan kurir.
+-- DROP dulu supaya tidak kena ERROR 42P13 kalau fungsi lama masih ada.
+drop function if exists public.lacak_pesanan(text);
 create or replace function public.lacak_pesanan(p_wa text)
 returns table (
   id uuid,
@@ -174,11 +181,12 @@ alter table public.settings
 
 -- ============================================================
 
--- Harga berbeda per ukuran (misal daster: S = Rp20.000, XL = Rp35.000).
--- Kolom baru: size_prices (jsonb). Aman dijalankan ulang: hanya mengisi
--- harga awal untuk produk yang size_prices-nya masih kosong.
--- PENTING: form admin selalu mengirim size_prices saat simpan/duplikat
--- produk, jadi kalau kolom ini belum ada, simpan produk akan gagal.
+-- Harga berbeda per ukuran, misal daster: S = Rp20.000, XL = Rp35.000.
+-- Jalankan SEKALI di Supabase > SQL Editor > New query > paste > Run.
+-- Kolom baru: size_prices (jsonb), contoh isi:
+--   {"S": {"price": 20000, "discount_price": null}, "XL": {"price": 35000, "discount_price": 30000}}
+-- Kalau sebuah ukuran tidak ada di size_prices, website memakai harga
+-- dasar produk (price / discount_price) seperti sebelumnya.
 
 alter table public.products
   add column if not exists size_prices jsonb not null default '{}'::jsonb;

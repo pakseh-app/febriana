@@ -49,6 +49,10 @@ alter table public.orders
 
 -- Lacak pesanan berdasarkan nomor WhatsApp pembeli. Hanya mengembalikan
 -- pesanan dengan nomor itu, dan hanya kolom yang aman ditampilkan.
+-- DROP dulu: kalau fungsi ini sudah ada dari versi sebelumnya dengan
+-- kolom yang lebih sedikit, CREATE OR REPLACE akan ditolak Postgres
+-- (ERROR 42P13) karena tipe kembalian tidak boleh berubah.
+drop function if exists public.lacak_pesanan(text);
 create or replace function public.lacak_pesanan(p_wa text)
 returns table (
   id uuid,
