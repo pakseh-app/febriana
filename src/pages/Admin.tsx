@@ -54,6 +54,10 @@ export default function Admin() {
   const [tab, setTab] = useState<Tab>('overview')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  // PENTING: semua useState harus di atas, sebelum "return" apa pun.
+  // Dulu notifOpen dideklarasikan setelah return login, sehingga jumlah
+  // hook berubah setelah login dan React error #310 (halaman admin blank).
+  const [notifOpen, setNotifOpen] = useState(false)
 
   useEffect(() => {
     const sb = requireSupabase()
@@ -151,7 +155,6 @@ export default function Admin() {
   const lowStockList = products.filter((p) => p.stock <= 5).sort((a, b) => a.stock - b.stock)
   const lowStock = lowStockList.length
   const notifCount = pending + lowStock
-  const [notifOpen, setNotifOpen] = useState(false)
   const tabs: { id: Tab; label: string; badge?: number }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'produk', label: 'Produk', badge: lowStock || undefined },
